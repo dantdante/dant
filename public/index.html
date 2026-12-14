@@ -5,23 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>dant</title>
   <style>
+    @font-face {
+      font-family: "Aarau";
+      src: url("/fonts/Aarau-Variable.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
     :root {
-      --bg: #0a0a0a;
-      --beige: #e6dcc3;
-      --beige-dim: #8a8271;
-      --line: #2a2a2a;
+      --bg: #000000;
+      --fg: #ffffff;
+      --dim: #8f8f8f;
+      --line: #222222;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       background: var(--bg);
-      color: var(--beige);
-      font-family: "Courier New", Courier, monospace;
+      color: var(--fg);
+      font-family: "Aarau", sans-serif;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: var(--beige); text-decoration: none; border-bottom: 1px solid var(--line); }
-    a:hover { border-bottom-color: var(--beige); }
+    a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line); }
+    a:hover { border-bottom-color: var(--fg); }
     .wrap { max-width: 640px; margin: 0 auto; padding: 0 24px; }
 
     header {
@@ -32,27 +39,27 @@
       align-items: baseline;
     }
     header .logo { font-size: 20px; letter-spacing: 2px; }
-    nav a { color: var(--beige-dim); font-size: 13px; margin-left: 20px; }
-    nav a:hover { color: var(--beige); }
+    nav a { color: var(--dim); font-size: 13px; margin-left: 20px; }
+    nav a:hover { color: var(--fg); }
 
     section { padding: 56px 0; border-bottom: 1px solid var(--line); }
     h2 {
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 3px;
-      color: var(--beige-dim);
+      color: var(--dim);
       margin-bottom: 24px;
     }
 
     .hero h1 { font-size: 40px; font-weight: normal; letter-spacing: 4px; }
-    .hero p { margin-top: 16px; color: var(--beige-dim); max-width: 420px; }
+    .hero p { margin-top: 16px; color: var(--dim); max-width: 420px; }
 
     .contact-list { list-style: none; }
     .contact-list li { padding: 8px 0; font-size: 15px; }
     .contact-list .label {
       display: inline-block;
       width: 90px;
-      color: var(--beige-dim);
+      color: var(--dim);
       font-size: 13px;
     }
 
@@ -65,18 +72,18 @@
     .project .title { font-size: 17px; }
     .project .tag {
       font-size: 11px;
-      color: var(--beige-dim);
+      color: var(--dim);
       border: 1px solid var(--line);
       padding: 2px 8px;
       white-space: nowrap;
     }
-    .project .desc { color: var(--beige-dim); font-size: 14px; margin-top: 6px; }
-    .empty { color: var(--beige-dim); font-size: 14px; }
+    .project .desc { color: var(--dim); font-size: 14px; margin-top: 6px; }
+    .empty { color: var(--dim); font-size: 14px; }
 
     footer {
       padding: 32px 0;
       font-size: 12px;
-      color: var(--beige-dim);
+      color: var(--dim);
       display: flex;
       justify-content: space-between;
     }
@@ -101,7 +108,7 @@
 
     <section id="about">
       <h2>about</h2>
-      <p style="color: var(--beige-dim); max-width: 460px;">
+      <p style="color: var(--dim); max-width: 460px;">
         <!-- edit this text to tell people who you are -->
         i'm dante. i like minimal design, fast software, and projects with a
         point. currently doing whatever is interesting that week.
@@ -125,7 +132,7 @@
 
     <footer>
       <span>&copy; <span id="year"></span> dant</span>
-      <span>black &amp; beige</span>
+      <span>black &amp; white</span>
     </footer>
   </div>
 

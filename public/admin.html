@@ -5,44 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>dant — admin</title>
   <style>
+    @font-face {
+      font-family: "Aarau";
+      src: url("/fonts/Aarau-Variable.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
     :root {
-      --bg: #0a0a0a;
-      --beige: #e6dcc3;
-      --beige-dim: #8a8271;
-      --line: #2a2a2a;
+      --bg: #000000;
+      --fg: #ffffff;
+      --dim: #8f8f8f;
+      --line: #222222;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       background: var(--bg);
-      color: var(--beige);
-      font-family: "Courier New", Courier, monospace;
+      color: var(--fg);
+      font-family: "Aarau", sans-serif;
       line-height: 1.6;
       min-height: 100vh;
     }
     .wrap { max-width: 640px; margin: 0 auto; padding: 40px 24px; }
     h1 { font-size: 24px; font-weight: normal; letter-spacing: 3px; margin-bottom: 8px; }
-    .sub { color: var(--beige-dim); font-size: 13px; margin-bottom: 32px; }
-    a { color: var(--beige); }
+    .sub { color: var(--dim); font-size: 13px; margin-bottom: 32px; }
+    a { color: var(--fg); }
 
-    label { display: block; font-size: 12px; color: var(--beige-dim); margin: 16px 0 4px; text-transform: uppercase; letter-spacing: 2px; }
+    label { display: block; font-size: 12px; color: var(--dim); margin: 16px 0 4px; text-transform: uppercase; letter-spacing: 2px; }
     input, textarea {
       width: 100%;
       background: #111;
       border: 1px solid var(--line);
-      color: var(--beige);
+      color: var(--fg);
       font-family: inherit;
       font-size: 15px;
       padding: 10px 12px;
       outline: none;
     }
-    input:focus, textarea:focus { border-color: var(--beige-dim); }
+    input:focus, textarea:focus { border-color: var(--dim); }
     textarea { resize: vertical; min-height: 80px; }
     .row { display: flex; gap: 12px; }
     .row > div { flex: 1; }
 
     button {
       margin-top: 20px;
-      background: var(--beige);
+      background: var(--fg);
       color: var(--bg);
       border: none;
       font-family: inherit;
@@ -52,12 +59,12 @@
       cursor: pointer;
     }
     button:hover { opacity: 0.85; }
-    button.ghost { background: transparent; color: var(--beige-dim); border: 1px solid var(--line); padding: 4px 12px; font-size: 12px; margin-top: 0; }
-    button.ghost:hover { color: var(--beige); border-color: var(--beige-dim); }
+    button.ghost { background: transparent; color: var(--dim); border: 1px solid var(--line); padding: 4px 12px; font-size: 12px; margin-top: 0; }
+    button.ghost:hover { color: var(--fg); border-color: var(--dim); }
 
-    #status { margin-top: 12px; font-size: 13px; color: var(--beige-dim); min-height: 18px; }
+    #status { margin-top: 12px; font-size: 13px; color: var(--dim); min-height: 18px; }
     #status.err { color: #c96f5a; }
-    #status.ok { color: var(--beige); }
+    #status.ok { color: var(--fg); }
 
     #project-list { margin-top: 48px; }
     .project {
@@ -70,7 +77,7 @@
       gap: 16px;
     }
     .project .title { font-size: 16px; }
-    .project .meta { font-size: 12px; color: var(--beige-dim); margin-top: 4px; }
+    .project .meta { font-size: 12px; color: var(--dim); margin-top: 4px; }
     .hidden { display: none; }
   </style>
 </head>
@@ -83,7 +90,7 @@
       <label for="password">password</label>
       <input type="password" id="password" placeholder="admin password" />
       <button id="login-btn">log in</button>
-      <div id="login-status" style="margin-top:12px;font-size:13px;color:var(--beige-dim);"></div>
+      <div id="login-status" style="margin-top:12px;font-size:13px;color:var(--dim);"></div>
     </div>
 
     <div id="panel" class="hidden">
@@ -166,7 +173,7 @@
               </div>
               <button class="ghost" data-id="${p.id}">delete</button>
             </div>`).join("")
-        : '<p style="color:var(--beige-dim);font-size:14px;">no projects yet.</p>';
+        : '<p style="color:var(--dim);font-size:14px;">no projects yet.</p>';
       projectsEl.querySelectorAll("button[data-id]").forEach((btn) => {
         btn.addEventListener("click", () => deleteProject(btn.dataset.id));
       });
