@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dant</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --beige: #e6dcc3;
+      --beige-dim: #8a8271;
+      --line: #2a2a2a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--beige);
+      font-family: "Courier New", Courier, monospace;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--beige); text-decoration: none; border-bottom: 1px solid var(--line); }
+    a:hover { border-bottom-color: var(--beige); }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      padding: 40px 0 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    header .logo { font-size: 20px; letter-spacing: 2px; }
+    nav a { color: var(--beige-dim); font-size: 13px; margin-left: 20px; }
+    nav a:hover { color: var(--beige); }
+
+    section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+    h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--beige-dim);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 { font-size: 40px; font-weight: normal; letter-spacing: 4px; }
+    .hero p { margin-top: 16px; color: var(--beige-dim); max-width: 420px; }
+
+    .contact-list { list-style: none; }
+    .contact-list li { padding: 8px 0; font-size: 15px; }
+    .contact-list .label {
+      display: inline-block;
+      width: 90px;
+      color: var(--beige-dim);
+      font-size: 13px;
+    }
+
+    .project {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .project:last-child { border-bottom: none; }
+    .project .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .project .title { font-size: 17px; }
+    .project .tag {
+      font-size: 11px;
+      color: var(--beige-dim);
+      border: 1px solid var(--line);
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .project .desc { color: var(--beige-dim); font-size: 14px; margin-top: 6px; }
+    .empty { color: var(--beige-dim); font-size: 14px; }
+
+    footer {
+      padding: 32px 0;
+      font-size: 12px;
+      color: var(--beige-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">dant</div>
+      <nav>
+        <a href="#about">about</a>
+        <a href="#projects">projects</a>
+        <a href="#contact">contact</a>
+        <a href="/admin.html">admin</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>dant</h1>
+      <p>developer. building things on the internet. this is my corner of it.</p>
+    </section>
+
+    <section id="about">
+      <h2>about</h2>
+      <p style="color: var(--beige-dim); max-width: 460px;">
+        <!-- edit this text to tell people who you are -->
+        i'm dante. i like minimal design, fast software, and projects with a
+        point. currently doing whatever is interesting that week.
+      </p>
+    </section>
+
+    <section id="projects">
+      <h2>projects</h2>
+      <div id="projects-list"><p class="empty">loading...</p></div>
+    </section>
+
+    <section id="contact">
+      <h2>contact</h2>
+      <ul class="contact-list">
+        <!-- edit these to your real info -->
+        <li><span class="label">email</span><a href="mailto:you@example.com">you@example.com</a></li>
+        <li><span class="label">github</span><a href="https://github.com/yourname" target="_blank" rel="noopener">github.com/yourname</a></li>
+        <li><span class="label">twitter</span><a href="https://twitter.com/yourname" target="_blank" rel="noopener">@yourname</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>&copy; <span id="year"></span> dant</span>
+      <span>black &amp; beige</span>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const list = document.getElementById("projects-list");
+    fetch("/api/projects")
+      .then((r) => r.json())
+      .then(({ projects }) => {
+        if (!projects.length) {
+          list.innerHTML = '<p class="empty">nothing here yet.</p>';
+          return;
+        }
+        list.innerHTML = projects
+          .map(
+            (p) => `
+          <div class="project">
+            <div class="row">
+              <span class="title">${escapeHtml(p.title)}</span>
+              <span class="tag">${escapeHtml(p.tag || "project")}</span>
+            </div>
+            ${p.description ? `<p class="desc">${escapeHtml(p.description)}</p>` : ""}
+            ${p.link ? `<p class="desc"><a href="${escapeAttr(p.link)}" target="_blank" rel="noopener">${escapeHtml(p.link)}</a></p>` : ""}
+          </div>`
+          )
+          .join("");
+      })
+      .catch(() => {
+        list.innerHTML = '<p class="empty">could not load projects.</p>';
+      });
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/`/g, "&#96;");
+    }
+  </script>
+</body>
+</html>

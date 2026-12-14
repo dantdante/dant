@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dant — admin</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --beige: #e6dcc3;
+      --beige-dim: #8a8271;
+      --line: #2a2a2a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--beige);
+      font-family: "Courier New", Courier, monospace;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 40px 24px; }
+    h1 { font-size: 24px; font-weight: normal; letter-spacing: 3px; margin-bottom: 8px; }
+    .sub { color: var(--beige-dim); font-size: 13px; margin-bottom: 32px; }
+    a { color: var(--beige); }
+
+    label { display: block; font-size: 12px; color: var(--beige-dim); margin: 16px 0 4px; text-transform: uppercase; letter-spacing: 2px; }
+    input, textarea {
+      width: 100%;
+      background: #111;
+      border: 1px solid var(--line);
+      color: var(--beige);
+      font-family: inherit;
+      font-size: 15px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--beige-dim); }
+    textarea { resize: vertical; min-height: 80px; }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+
+    button {
+      margin-top: 20px;
+      background: var(--beige);
+      color: var(--bg);
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      letter-spacing: 1px;
+      padding: 10px 24px;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.85; }
+    button.ghost { background: transparent; color: var(--beige-dim); border: 1px solid var(--line); padding: 4px 12px; font-size: 12px; margin-top: 0; }
+    button.ghost:hover { color: var(--beige); border-color: var(--beige-dim); }
+
+    #status { margin-top: 12px; font-size: 13px; color: var(--beige-dim); min-height: 18px; }
+    #status.err { color: #c96f5a; }
+    #status.ok { color: var(--beige); }
+
+    #project-list { margin-top: 48px; }
+    .project {
+      border: 1px solid var(--line);
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .project .title { font-size: 16px; }
+    .project .meta { font-size: 12px; color: var(--beige-dim); margin-top: 4px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>admin</h1>
+    <p class="sub"><a href="/">&larr; back to site</a></p>
+
+    <div id="login">
+      <label for="password">password</label>
+      <input type="password" id="password" placeholder="admin password" />
+      <button id="login-btn">log in</button>
+      <div id="login-status" style="margin-top:12px;font-size:13px;color:var(--beige-dim);"></div>
+    </div>
+
+    <div id="panel" class="hidden">
+      <h1 style="font-size:18px;">add project</h1>
+      <form id="project-form">
+        <label for="title">title</label>
+        <input type="text" id="title" required />
+
+        <label for="description">description</label>
+        <textarea id="description"></textarea>
+
+        <div class="row">
+          <div>
+            <label for="link">link</label>
+            <input type="text" id="link" placeholder="https://..." />
+          </div>
+          <div>
+            <label for="tag">tag</label>
+            <input type="text" id="tag" placeholder="web, tool, etc." />
+          </div>
+        </div>
+
+        <button type="submit">add project</button>
+        <div id="status"></div>
+      </form>
+
+      <div id="project-list">
+        <h1 style="font-size:18px;margin-bottom:16px;">your projects</h1>
+        <div id="projects"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loginEl = document.getElementById("login");
+    const panelEl = document.getElementById("panel");
+    const loginStatus = document.getElementById("login-status");
+    const statusEl = document.getElementById("status");
+    const projectsEl = document.getElementById("projects");
+    const form = document.getElementById("project-form");
+
+    function token() { return localStorage.getItem("dant_token") || ""; }
+    function authHeader() { return { Authorization: "Bearer " + token() }; }
+    function hash(str) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str))
+        .then((buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join(""));
+    }
+
+    document.getElementById("login-btn").addEventListener("click", async () => {
+      const pw = document.getElementById("password").value;
+      const t = await hash(pw);
+      localStorage.setItem("dant_token", t);
+      verify();
+    });
+    document.getElementById("password").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("login-btn").click();
+    });
+
+    async function verify() {
+      const res = await fetch("/api/admin/verify", { headers: authHeader() });
+      if (res.ok) {
+        loginEl.classList.add("hidden");
+        panelEl.classList.remove("hidden");
+        loadProjects();
+      } else {
+        localStorage.removeItem("dant_token");
+        loginStatus.textContent = "wrong password.";
+      }
+    }
+
+    async function loadProjects() {
+      const res = await fetch("/api/projects");
+      const { projects } = await res.json();
+      projectsEl.innerHTML = projects.length
+        ? projects.map((p) => `
+            <div class="project">
+              <div>
+                <div class="title">${esc(p.title)}</div>
+                <div class="meta">${esc(p.tag || "project")}${p.link ? " — " + esc(p.link) : ""}</div>
+              </div>
+              <button class="ghost" data-id="${p.id}">delete</button>
+            </div>`).join("")
+        : '<p style="color:var(--beige-dim);font-size:14px;">no projects yet.</p>';
+      projectsEl.querySelectorAll("button[data-id]").forEach((btn) => {
+        btn.addEventListener("click", () => deleteProject(btn.dataset.id));
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.className = "";
+      statusEl.textContent = "adding...";
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeader() },
+        body: JSON.stringify({
+          title: document.getElementById("title").value,
+          description: document.getElementById("description").value,
+          link: document.getElementById("link").value,
+          tag: document.getElementById("tag").value,
+        }),
+      });
+      if (res.ok) {
+        form.reset();
+        statusEl.textContent = "added.";
+        statusEl.className = "ok";
+        loadProjects();
+      } else {
+        statusEl.textContent = "failed to add.";
+        statusEl.className = "err";
+      }
+    });
+
+    async function deleteProject(id) {
+      await fetch("/api/projects/" + id, { method: "DELETE", headers: authHeader() });
+      loadProjects();
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+    }
+
+    if (token()) verify();
+  </script>
+</body>
+</html>
